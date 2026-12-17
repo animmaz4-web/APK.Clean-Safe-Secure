@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>APK.Clean, Safe & Secure</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --bg-bright: #F4FAFF;
+    --card-bright: #FFFFFF;
+    --cyan-vivid: #00D2FF;
+    --pink-vivid: #FF2E93;
+    --yellow-vivid: #FFC700;
+    --green-vivid: #00D68F;
+    --navy-deep: #1E155A;
+    --text-dark: #181438;
+    --text-muted: #5F668A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg-bright); color: var(--text-dark); overflow-x: hidden; padding-bottom: 84px; }
+
+  .csave-icon-box {
+    width: 116px; height: 116px; margin: 0 auto;
+    filter: drop-shadow(0 10px 22px rgba(255, 46, 147, 0.24));
+  }
+
+  /* Login Overlay */
+  #loginScreen {
+    position: fixed; inset: 0; z-index: 999;
+    background: linear-gradient(135deg, #1CE0FF 0%, #FF2E93 52%, #FFD01A 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    background: #FFFFFF; border-radius: 30px; padding: 28px 22px; width: 100%; max-width: 390px;
+    text-align: center; box-shadow: 0 22px 48px rgba(30, 21, 90, 0.25);
+  }
+  .login-card h1 { font-size: 26px; color: var(--navy-deep); margin-top: 12px; font-weight: 900; letter-spacing: 0.4px; }
+  .login-card p { font-size: 13px; color: var(--text-muted); margin: 8px 0 18px; line-height: 1.5; }
+  .btn-google {
+    width: 100%; padding: 14px; border: none; border-radius: 16px;
+    background: linear-gradient(90deg, #00D2FF, #0077FF); color: #fff;
+    font-weight: 800; font-size: 15px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 8px 20px rgba(0, 119, 255, 0.32);
+  }
+  .auth-note { font-size: 11px; color: #757C9E; margin-top: 12px; }
+
+  /* Bright Header + Scrolling Process Strip */
+  .app-header {
+    background: linear-gradient(135deg, #19DCFF 0%, #FF2E93 54%, #FFC914 100%);
+    padding: 16px 16px 20px; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
+    color: #fff; box-shadow: 0 10px 26px rgba(255, 46, 147, 0.25);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand-mini { display: flex; align-items: center; gap: 10px; }
+  .brand-title { font-size: 20px; font-weight: 900; letter-spacing: 0.3px; }
+  .brand-sub { font-size: 11px; opacity: 0.95; font-weight: 600; }
+
+  /* Scrolling Animation: Clean, Safe & Secure */
+  .scroll-runner {
+    margin-top: 12px; background: rgba(255, 255, 255, 0.24); backdrop-filter: blur(4px);
+    border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: 999px;
+    height: 32px; overflow: hidden; display: flex; align-items: center; position: relative;
+  }
+  .scroll-track {
+    display: flex; align-items: center; white-space: nowrap;
+    animation: scrollProcess 11s linear infinite;
+    font-size: 12px; font-weight: 900; color: #FFFFFF; text-shadow: 0 1px 3px rgba(30,21,90,0.45);
+  }
+  .scroll-track.paused { animation-play-state: paused; }
+  @keyframes scrollProcess {
+    0%   { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+  .runner-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 0 18px;
+  }
+
+  .clock-bar {
+    margin-top: 10px; background: rgba(30, 21, 90, 0.45); padding: 6px 12px;
+    border-radius: 12px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 700;
+  }
+
+  .danger-banner {
+    display: none; margin: 14px 16px 0; padding: 14px 16px; border-radius: 18px;
+    background: linear-gradient(135deg, #FF245A, #FF7A1A); color: #fff;
+    box-shadow: 0 10px 24px rgba(255, 36, 90, 0.35);
+  }
+  .danger-banner.show { display: block; }
+
+  .container { padding: 16px; max-width: 480px; margin: 0 auto; }
+  .card {
+    background: var(--card-bright); border-radius: 24px; padding: 18px; margin-bottom: 14px;
+    box-shadow: 0 8px 22px rgba(0, 210, 255, 0.09); border: 1.5px solid #E3F2FF;
+  }
+
+  .radar-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .radar-ring {
+    width: 158px; height: 158px; border-radius: 50%; position: relative;
+    background: conic-gradient(from 0deg, #00D2FF, #FF2E93, #FFC700, #00D68F, #00D2FF);
+    display: flex; align-items: center; justify-content: center;
+    margin: 8px 0 14px; border: 4px solid #FFFFFF;
+    box-shadow: 0 0 0 4px rgba(0, 210, 255, 0.25);
+  }
+  .radar-ring.scanning { animation: spinRadar 1.7s linear infinite; }
+  @keyframes spinRadar { 100% { transform: rotate(360deg); } }
+  .radar-core {
+    width: 122px; height: 122px; border-radius: 50%; background: #FFFFFF;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    animation: counterSpin 1.7s linear infinite;
+  }
+  .radar-ring:not(.scanning) .radar-core { animation: none; }
+  @keyframes counterSpin { 100% { transform: rotate(-360deg); } }
+  .scan-size { font-size: 22px; font-weight: 900; color: var(--navy-deep); }
+  .scan-label { font-size: 11px; color: var(--pink-vivid); font-weight: 800; }
+
+  .auto-row {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(90deg, #EAF8FF, #FFF0F8); padding: 12px 14px; border-radius: 16px; margin-top: 8px;
+  }
+  .switch { position: relative; display: inline-block; width: 48px; height: 26px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background-color: #CBD5E1; transition: .3s; border-radius: 34px; }
+  .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+  input:checked + .slider { background: linear-gradient(90deg, #00D2FF, #FF2E93); }
+  input:checked + .slider:before { transform: translateX(22px); }
+
+  .btn-clean {
+    width: 100%; padding: 14px; border: none; border-radius: 16px; margin-top: 12px;
+    background: linear-gradient(90deg, #FF2E93, #FFC700); color: #fff;
+    font-size: 15px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 46, 147, 0.3);
+  }
+
+  .item-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #EEF3FC; }
+  .item-row:last-child { border-bottom: none; }
+  .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .badge-junk { background: #FFEBF4; color: #FF2E93; }
+  .badge-safe { background: #E3FFF3; color: #00A86B; }
+
+  .input-box { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1.5px solid #D6E7FF; font-size: 13px; margin-bottom: 8px; }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: #FFFFFF;
+    display: flex; justify-content: space-around; align-items: center;
+    box-shadow: 0 -4px 20px rgba(0, 210, 255, 0.14); z-index: 90;
+  }
+  .nav-btn { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; color: var(--text-muted); cursor: pointer; }
+  .nav-btn.active { color: var(--pink-vivid); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+</style>
+</head>
+<body>
+
+<template id="csaveIconTemplate">
+  <svg viewBox="0 0 512 512" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="brightBg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#14DCFF"/>
+        <stop offset="52%" stop-color="#FF2E93"/>
+        <stop offset="100%" stop-color="#FFD416"/>
+      </linearGradient>
+      <linearGradient id="brightScreen" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#9BF3FF"/>
+        <stop offset="100%" stop-color="#00B8F5"/>
+      </linearGradient>
+    </defs>
+    <rect x="14" y="14" width="484" height="484" rx="108" fill="url(#brightBg)"/>
+    <circle cx="82" cy="72" r="5" fill="#FFFFFF" opacity="0.85"/>
+    <circle cx="420" cy="72" r="6" fill="#FFE600"/>
+    <polygon points="136,245 142,258 156,264 142,270 136,283 130,270 116,264 130,258" fill="#FFFFFF"/>
+    <polygon points="410,335 415,346 426,351 415,356 410,367 405,356 394,351 405,346" fill="#FFFFFF"/>
+    <path d="M256 80 L388 132 L388 248 C388 334 326 392 256 422 C186 392 124 334 124 248 L124 132 Z" fill="#FFFFFF"/>
+    <path d="M256 100 L369 145 L369 246 C369 320 316 372 256 399 C196 372 143 320 143 246 L143 145 Z" fill="#23166E"/>
+    <rect x="161" y="142" width="9" height="48" rx="4.5" fill="#FF2E93"/>
+    <circle cx="165.5" cy="194" r="9.5" fill="#FF2E93"/>
+    <rect x="342" y="142" width="9" height="48" rx="4.5" fill="#FF2E93"/>
+    <circle cx="346.5" cy="194" r="9.5" fill="#FF2E93"/>
+    <path d="M145 196 C131 260 156 322 224 342" fill="none" stroke="#0C0826" stroke-width="22" stroke-linecap="round"/>
+    <path d="M367 196 C381 260 356 322 288 342" fill="none" stroke="#0C0826" stroke-width="22" stroke-linecap="round"/>
+    <rect x="184" y="192" width="144" height="96" rx="14" fill="url(#brightScreen)" stroke="#0C0826" stroke-width="4"/>
+    <rect x="244" y="288" width="24" height="18" fill="#0C0826"/>
+    <rect x="220" y="304" width="72" height="10" rx="5" fill="#0C0826"/>
+    <rect x="238" y="236" width="36" height="30" rx="7" fill="#0C0826"/>
+    <path d="M246 236 V225 A10 10 0 0 1 266 225 V236" fill="none" stroke="#0C0826" stroke-width="6" stroke-linecap="round"/>
+    <!-- CSave Footer Capsule -->
+    <rect x="74" y="416" width="364" height="66" rx="33" fill="#2B256B"/>
+    <text x="256" y="463" text-anchor="middle" fill="#FFFFFF" font-size="45" font-weight="900" font-family="Arial, sans-serif">CSave</text>
+  </svg>
+</template>
+
+<!-- LOGIN OAUTH RIIL -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="csave-icon-box" id="loginLogoSlot"></div>
+    <h1>CSave</h1>
+    <p>APK.Clean, Safe & Secure • Masuk Akun Google riil untuk membersihkan cache & sampah Drive serta memantau pesan tak dikenal.</p>
+    <button class="btn-google" onclick="initiateRealGoogleLogin()">
+      <span>G</span> Login dengan Akun Google
+    </button>
+    <div class="auth-note" id="authStatusMsg">Clean, Safe &amp; Secure • Google OAuth 2.0</div>
+  </div>
+</div>
+
+<!-- BRIGHT HEADER + SCROLLING "Clean, Safe & Secure" -->
+<div class="app-header">
+  <div class="header-top">
+    <div class="brand-mini">
+      <div style="width:46px;height:46px;" id="headerLogoSlot"></div>
+      <div>
+        <div class="brand-title">CSave</div>
+        <div class="brand-sub" id="userEmailDisplay">APK.Clean, Safe & Secure</div>
+      </div>
+    </div>
+    <span style="background:rgba(255,255,255,0.28);padding:5px 10px;border-radius:999px;font-size:10px;font-weight:900;">LIVE SYNC</span>
+  </div>
+
+  <!-- Scrolling Marquee Animation -->
+  <div class="scroll-runner" aria-label="Proses Clean, Safe & Secure">
+    <div class="scroll-track" id="scrollTrack">
+      <span class="runner-pill">⚡ CLEAN, SAFE &amp; SECURE • PEMBERSIHAN CACHE &amp; DRIVE AKTIF</span>
+      <span class="runner-pill">🛡️ CLEAN, SAFE &amp; SECURE • PERLINDUNGAN PESAN ASING</span>
+      <span class="runner-pill">⚡ CLEAN, SAFE &amp; SECURE • PEMBERSIHAN CACHE &amp; DRIVE AKTIF</span>
+      <span class="runner-pill">🛡️ CLEAN, SAFE &amp; SECURE • PERLINDUNGAN PESAN ASING</span>
+    </div>
+  </div>
+
+  <div class="clock-bar">
+    <span id="liveDateText">--/--/----</span>
+    <span id="liveClockText">00:00:00 WIB</span>
+  </div>
+</div>
+
+<!-- DANGER SMS BANNER -->
+<div id="dangerBanner" class="danger-banner">
+  <div style="font-weight:900;font-size:14px;margin-bottom:4px;">⚠️ PESAN BERBAHAYA KONTAK TAK DIKENAL!</div>
+  <div id="dangerText" style="font-size:12px;line-height:1.4;"></div>
+</div>
+
+<!-- TAB 1: PEMINDAI RIIL -->
+<div id="tabScan" class="tab-view active">
+  <div class="container">
+    <div class="card radar-wrap">
+      <div class="radar-ring scanning" id="radarRing">
+        <div class="radar-core">
+          <div class="scan-size" id="totalJunkText">0.00 MB</div>
+          <div class="scan-label" id="scanStatusText">Clean, Safe &amp; Secure</div>
+        </div>
+      </div>
+
+      <div class="auto-row">
+        <div style="text-align:left;">
+          <div style="font-size:13px;font-weight:900;color:var(--navy-deep);">Pemindaian Otomatis (Auto-Scan)</div>
+          <div style="font-size:11px;color:var(--text-muted);" id="lastScanTimeText">Terakhir pindai: -</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoScanToggle" checked onchange="toggleAutoScan()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="btn-clean" id="cleanBtn" onclick="executeRealCleanup()">🧹 Bersihkan Cache &amp; Sampah Drive</button>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:900;font-size:14px;margin-bottom:8px;color:var(--navy-deep);">Status Penyimpanan &amp; Drive Riil</div>
+      <div class="item-row">
+        <div>
+          <div style="font-size:13px;font-weight:800;">Cache Aplikasi &amp; Storage</div>
+          <div style="font-size:11px;color:var(--text-muted);">Cache lokal APK &amp; penyimpanan sementara</div>
+        </div>
+        <span class="badge badge-junk" id="appCacheSizeText">0.00 MB</span>
+      </div>
+      <div class="item-row">
+        <div>
+          <div style="font-size:13px;font-weight:800;">Sampah Google Drive</div>
+          <div style="font-size:11px;color:var(--text-muted);" id="driveTrashCountText">0 berkas di tempat sampah Drive</div>
+        </div>
+        <span class="badge badge-junk" id="driveTrashSizeText">0.00 MB</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: PELINDUNG PESAN RIIL -->
+<div id="tabMsg" class="tab-view">
+  <div class="container">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <div style="font-weight:900;font-size:15px;color:var(--navy-deep);">Pelindung Pesan Kontak Asing</div>
+          <div style="font-size:11px;color:var(--text-muted);">Deteksi SMS mencurigakan dari nomor tak dikenal</div>
+        </div>
+        <button onclick="scanRealSmsInbox()" style="background:linear-gradient(90deg,#00D2FF,#0077FF);color:#fff;border:none;padding:8px 12px;border-radius:12px;font-size:11px;font-weight:800;cursor:pointer;">Pindai SMS</button>
+      </div>
+      <div id="smsListContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: DATABASE SINKRON -->
+<div id="tabDb" class="tab-view">
+  <div class="container">
+    <div class="card">
+      <div style="font-weight:900;font-size:15px;color:var(--navy-deep);margin-bottom:6px;">Database Cloud &amp; IndexedDB</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">Opsional: hubungkan URL Firebase Realtime Database untuk sinkronisasi awan.</div>
+      <input type="url" id="firebaseUrlInput" class="input-box" placeholder="https://proyek-anda-default-rtdb.firebaseio.com">
+      <button onclick="saveFirebaseConfig()" style="width:100%;padding:11px;border:none;border-radius:12px;background:linear-gradient(90deg,#1E155A,#FF2E93);color:#fff;font-size:12px;font-weight:800;margin-bottom:14px;cursor:pointer;">Simpan &amp; Sinkronkan Database</button>
+
+      <div style="font-weight:900;font-size:13px;margin-bottom:6px;">Riwayat Aktivitas Riil</div>
+      <div id="dbLogContainer"></div>
+
+      <button onclick="logoutRealGoogle()" style="width:100%;margin-top:14px;padding:12px;border-radius:14px;border:1.5px solid #FF2E93;background:#FFF0F7;color:#FF2E93;font-weight:800;cursor:pointer;">Keluar Akun Google</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('tabScan', this)">🛡️<span>CSave Scan</span></button>
+  <button class="nav-btn" onclick="switchTab('tabMsg', this)">💬<span>Pesan Aman</span></button>
+  <button class="nav-btn" onclick="switchTab('tabDb', this)">🗄️<span>Database</span></button>
+</div>
+
+<script>
+  const GOOGLE_CLIENT_ID = "726527614731-c2c7hvkq4k6uvt6ccv8e9u528i2m83lk.apps.googleusercontent.com";
+  const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile";
+
+  const tpl = document.getElementById('csaveIconTemplate').content;
+  document.getElementById('loginLogoSlot').appendChild(tpl.cloneNode(true));
+  document.getElementById('headerLogoSlot').appendChild(tpl.cloneNode(true));
+
+  let appState = {
+    email: '',
+    accessToken: '',
+    autoScan: true,
+    appCacheBytes: 0,
+    driveTrashBytes: 0,
+    driveTrashCount: 0,
+    firebaseUrl: localStorage.getItem('csave_firebase_url') || '',
+    logs: []
+  };
+
+  function updateLiveClock() {
+    const now = new Date();
+    document.getElementById('liveDateText').textContent = now.toLocaleDateString('id-ID', {
+      weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+    });
+    document.getElementById('liveClockText').textContent = now.toLocaleTimeString('id-ID', {
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    }) + ' WIB';
+  }
+  setInterval(updateLiveClock, 1000);
+  updateLiveClock();
+
+  function openAppDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('CSaveRealDB', 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('logs')) {
+          db.createObjectStore('logs', { keyPath: 'id', autoIncrement: true });
+        }
+      };
+      req.onsuccess = e => resolve(e.target.result);
+      req.onerror = e => reject(e.target.error);
+    });
+  }
+
+  async function writeDbLog(action, detail) {
+    const entry = {
+      email: appState.email || 'system',
+      action,
+      detail,
+      timestamp: new Date().toLocaleString('id-ID')
+    };
+    const db = await openAppDb();
+    const tx = db.transaction('logs', 'readwrite');
+    tx.objectStore('logs').add(entry);
+    appState.logs.unshift(entry);
+    renderLogs();
+
+    if (appState.firebaseUrl) {
+      const cleanUrl = appState.firebaseUrl.replace(/\/$/, '');
+      fetch(`${cleanUrl}/csave_logs.json`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry)
+      }).catch(() => {});
+    }
+  }
+
+  async function loadDbLogs() {
+    const db = await openAppDb();
+    const tx = db.transaction('logs', 'readonly');
+    const req = tx.objectStore('logs').getAll();
+    req.onsuccess = () => {
+      appState.logs = (req.result || []).reverse().slice(0, 30);
+      renderLogs();
+    };
+  }
+
+  function initiateRealGoogleLogin() {
+    document.getElementById('authStatusMsg').textContent = 'Menghubungkan ke Akun Google...';
+    if (window.AndroidNative && window.AndroidNative.startGoogleSignIn) {
+      window.AndroidNative.startGoogleSignIn();
+      return;
+    }
+    if (window.google && google.accounts && google.accounts.oauth2) {
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        callback: async (resp) => {
+          if (resp.error) {
+            document.getElementById('authStatusMsg').textContent = 'OAuth Gagal: ' + resp.error;
+            return;
+          }
+          appState.accessToken = resp.access_token;
+          const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+            headers: { Authorization: 'Bearer ' + resp.access_token }
+          });
+          const profile = await profileRes.json();
+          appState.email = profile.email || 'Akun Google Terhubung';
+          onAuthenticated();
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: 'consent' });
+    } else {
+      document.getElementById('authStatusMsg').textContent = 'Memuat SDK Google Identity... Coba klik lagi.';
+    }
+  }
+
+  window.onNativeGoogleLogin = function(data) {
+    appState.email = data.email;
+    appState.accessToken = data.accessToken;
+    onAuthenticated();
+  };
+
+  window.onGoogleAuthError = function(err) {
+    document.getElementById('authStatusMsg').textContent = err;
+  };
+
+  async function onAuthenticated() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('userEmailDisplay').textContent = appState.email;
+    document.getElementById('firebaseUrlInput').value = appState.firebaseUrl;
+    await loadDbLogs();
+    await writeDbLog('Login Google Riil', 'CSave aktif untuk ' + appState.email);
+    runRealScanCycle();
+    scanRealSmsInbox();
+    startAutoScanTimer();
+  }
+
+  function logoutRealGoogle() {
+    if (window.AndroidNative && window.AndroidNative.signOutGoogle) {
+      window.AndroidNative.signOutGoogle();
+    }
+    appState.email = '';
+    appState.accessToken = '';
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+
+  async function runRealScanCycle() {
+    if (!appState.email) return;
+    document.getElementById('scanStatusText').textContent = 'Clean, Safe & Secure';
+
+    let localBytes = 0;
+    if (window.AndroidNative && window.AndroidNative.getAppCacheBytes) {
+      localBytes = Number(window.AndroidNative.getAppCacheBytes()) || 0;
+    } else if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      localBytes = est.usage || 0;
+    }
+    appState.appCacheBytes = localBytes;
+
+    if (appState.accessToken) {
+      try {
+        const res = await fetch(
+          'https://www.googleapis.com/drive/v3/files?q=trashed%3Dtrue&fields=files(id,name,size)&pageSize=100',
+          { headers: { Authorization: 'Bearer ' + appState.accessToken } }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const files = data.files || [];
+          appState.driveTrashCount = files.length;
+          appState.driveTrashBytes = files.reduce((acc, f) => acc + (Number(f.size) || 0), 0);
+        }
+      } catch (_) {}
+    }
+
+    updateStorageDisplay();
+    document.getElementById('lastScanTimeText').textContent = 'Terakhir pindai: ' + new Date().toLocaleTimeString('id-ID');
+  }
+
+  function updateStorageDisplay() {
+    const appMb = (appState.appCacheBytes / (1024 * 1024)).toFixed(2);
+    const driveMb = (appState.driveTrashBytes / (1024 * 1024)).toFixed(2);
+    const totalMb = ((appState.appCacheBytes + appState.driveTrashBytes) / (1024 * 1024)).toFixed(2);
+
+    document.getElementById('totalJunkText').textContent = totalMb + ' MB';
+    document.getElementById('appCacheSizeText').textContent = appMb + ' MB';
+    document.getElementById('driveTrashSizeText').textContent = driveMb + ' MB';
+    document.getElementById('driveTrashCountText').textContent = appState.driveTrashCount + ' berkas di tempat sampah Drive';
+  }
+
+  async function executeRealCleanup() {
+    const btn = document.getElementById('cleanBtn');
+    btn.disabled = true;
+    btn.textContent = 'Clean, Safe & Secure...';
+
+    const freedBytes = appState.appCacheBytes + appState.driveTrashBytes;
+
+    if (window.AndroidNative && window.AndroidNative.clearAppCache) {
+      window.AndroidNative.clearAppCache();
+    }
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if (appState.accessToken && appState.driveTrashCount > 0) {
+      await fetch('https://www.googleapis.com/drive/v3/files/trash', {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + appState.accessToken }
+      }).catch(() => {});
+    }
+
+    const freedMb = (freedBytes / (1024 * 1024)).toFixed(2);
+    await writeDbLog('CSave Clean, Safe & Secure', `Membersihkan ${freedMb} MB cache & ${appState.driveTrashCount} file sampah Drive`);
+
+    await runRealScanCycle();
+    btn.disabled = false;
+    btn.textContent = '🧹 Bersihkan Cache & Sampah Drive';
+  }
+
+  let autoTimer = null;
+  function startAutoScanTimer() {
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = setInterval(() => {
+      if (appState.autoScan && appState.email) {
+        runRealScanCycle();
+        scanRealSmsInbox();
+      }
+    }, 15000);
+  }
+
+  function toggleAutoScan() {
+    appState.autoScan = document.getElementById('autoScanToggle').checked;
+    const ring = document.getElementById('radarRing');
+    const track = document.getElementById('scrollTrack');
+    if (appState.autoScan) {
+      ring.classList.add('scanning');
+      track.classList.remove('paused');
+      runRealScanCycle();
+    } else {
+      ring.classList.remove('scanning');
+      track.classList.add('paused');
+      document.getElementById('scanStatusText').textContent = 'Auto-Scan Dijeda';
+    }
+  }
+
+  function scanRealSmsInbox() {
+    const container = document.getElementById('smsListContainer');
+    if (window.AndroidNative && window.AndroidNative.scanInboxUnknownMessages) {
+      const raw = window.AndroidNative.scanInboxUnknownMessages();
+      const items = JSON.parse(raw || '[]');
+      const dangerItem = items.find(i => i.danger);
+      if (dangerItem) {
+        const banner = document.getElementById('dangerBanner');
+        document.getElementById('dangerText').textContent = `${dangerItem.sender}: ${dangerItem.text}`;
+        banner.classList.add('show');
+        window.AndroidNative.showDangerNotification(dangerItem.sender, dangerItem.text);
+      }
+      if (items.length === 0) {
+        container.innerHTML = '<div style="font-size:12px;color:#5F668A;padding:8px 0;">Clean, Safe &amp; Secure • Tidak ada pesan berbahaya dari kontak tak dikenal.</div>';
+        return;
+      }
+      container.innerHTML = items.map(m => `
+        <div class="item-row" style="align-items:flex-start;gap:10px;">
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:800;color:${m.danger ? '#FF2E93' : '#181438'};">${m.sender} • ${m.time}</div>
+            <div style="font-size:12px;color:#4A5073;margin-top:3px;">${m.text}</div>
+          </div>
+          <span class="badge ${m.danger ? 'badge-junk' : 'badge-safe'}">${m.danger ? 'Berbahaya' : 'Tak Dikenal'}</span>
+        </div>
+      `).join('');
+    } else {
+      container.innerHTML = '<div style="font-size:12px;color:#5F668A;padding:8px 0;">Clean, Safe &amp; Secure • Pemindai SMS aktif penuh saat terpasang di perangkat Android.</div>';
+    }
+  }
+
+  function saveFirebaseConfig() {
+    appState.firebaseUrl = document.getElementById('firebaseUrlInput').value.trim();
+    localStorage.setItem('csave_firebase_url', appState.firebaseUrl);
+    writeDbLog('Konfigurasi Database', appState.firebaseUrl ? 'Firebase RTDB terhubung' : 'Mode IndexedDB Lokal');
+  }
+
+  function renderLogs() {
+    const el = document.getElementById('dbLogContainer');
+    if (appState.logs.length === 0) {
+      el.innerHTML = '<div style="font-size:12px;color:#5F668A;">Belum ada catatan aktivitas.</div>';
+      return;
+    }
+    el.innerHTML = appState.logs.map(l => `
+      <div class="item-row">
+        <div>
+          <div style="font-size:12px;font-weight:800;">${l.action}</div>
+          <div style="font-size:11px;color:#5F668A;">${l.detail}</div>
+        </div>
+        <span style="font-size:10px;color:#5F668A;font-weight:700;">${l.timestamp}</span>
+      </div>
+    `).join('');
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
