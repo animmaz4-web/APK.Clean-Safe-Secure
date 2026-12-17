@@ -1,0 +1,22 @@
+APK.Clean-Safe-And-Secure/
+├── README_BUILD_AAB.txt
+├── gradle.properties
+├── gradle/
+│   └── wrapper/
+│       └── gradle-wrapper.properties
+└── app/
+    └── src/
+        └── main/
+            ├── AndroidManifest.xml
+            ├── assets/
+            │   └── index.html
+            ├── java/
+            │   └── com/
+            │       └── apk/
+            │           └── cleansafesecure/
+            │               ├── MainActivity.kt
+            │               └── MessageAlertReceiver.kt
+            └── res/
+                └── values/
+                    ├── strings.xml
+                    └── themes.xml
